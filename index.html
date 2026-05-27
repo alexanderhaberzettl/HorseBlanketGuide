@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#3a5a40" />
+  <title>Horse Blanket Guide</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1 class="brand">Horse Blanket Guide</h1>
+    <div class="topbar-actions">
+      <button id="location-btn" class="chip" type="button" aria-label="Change location">
+        <span class="chip-icon">📍</span>
+        <span id="location-label">Set location</span>
+      </button>
+      <button id="profile-btn" class="chip" type="button" aria-label="Edit horse profile">
+        <span class="chip-icon">🐴</span>
+        <span id="profile-label">Profile</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="app" class="container">
+    <section id="forecast-card" class="card forecast" aria-live="polite">
+      <div class="card-empty">Pick a location to see today's forecast.</div>
+    </section>
+
+    <section id="recommendation-card" class="card recommendation" aria-live="polite">
+      <div class="card-empty">Your blanket recommendation will appear here.</div>
+    </section>
+
+    <section id="warnings" class="warnings" aria-live="polite"></section>
+  </main>
+
+  <!-- Location modal -->
+  <dialog id="location-dialog" class="dialog">
+    <form method="dialog" id="location-form">
+      <h2>Location</h2>
+      <label class="field">
+        <span>ZIP code or city</span>
+        <input id="location-input" type="text" placeholder="e.g. 10115 or Berlin" autocomplete="postal-code" required />
+      </label>
+      <label class="field">
+        <span>Country</span>
+        <select id="country-input">
+          <option value="DE" selected>Germany (DE)</option>
+          <option value="AT">Austria (AT)</option>
+          <option value="CH">Switzerland (CH)</option>
+          <option value="NL">Netherlands (NL)</option>
+          <option value="BE">Belgium (BE)</option>
+          <option value="FR">France (FR)</option>
+          <option value="GB">United Kingdom (GB)</option>
+          <option value="US">United States (US)</option>
+          <option value="">Any country</option>
+        </select>
+      </label>
+      <div id="location-error" class="error" hidden></div>
+      <div class="dialog-actions">
+        <button type="button" id="geo-btn" class="btn btn-secondary">📡 Use my location</button>
+        <div class="spacer"></div>
+        <button type="button" id="location-cancel" class="btn btn-text">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Profile modal -->
+  <dialog id="profile-dialog" class="dialog">
+    <form method="dialog" id="profile-form">
+      <h2>Horse profile</h2>
+      <fieldset class="field">
+        <legend>Coat</legend>
+        <label><input type="radio" name="coat" value="unclipped" /> Unclipped</label>
+        <label><input type="radio" name="coat" value="clipped" /> Clipped</label>
+      </fieldset>
+      <fieldset class="field">
+        <legend>Age</legend>
+        <label><input type="radio" name="age" value="young" /> Young (&lt; 3y)</label>
+        <label><input type="radio" name="age" value="adult" /> Adult</label>
+        <label><input type="radio" name="age" value="senior" /> Senior (&gt; 18y)</label>
+      </fieldset>
+      <fieldset class="field">
+        <legend>Breed type</legend>
+        <label><input type="radio" name="breed" value="hardy" /> Hardy (Icelandic, Shetland, …)</label>
+        <label><input type="radio" name="breed" value="standard" /> Standard</label>
+        <label><input type="radio" name="breed" value="sensitive" /> Sensitive (Thoroughbred, Arabian, …)</label>
+      </fieldset>
+      <fieldset class="field">
+        <legend>Housing</legend>
+        <label><input type="radio" name="housing" value="turnout" /> Turned out (pasture)</label>
+        <label><input type="radio" name="housing" value="stabled" /> Stabled</label>
+      </fieldset>
+      <div class="dialog-actions">
+        <button type="button" id="profile-cancel" class="btn btn-text">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer class="footer">
+    <small>Weather data by <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>. Recommendations are guidance only — always check on your horse.</small>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

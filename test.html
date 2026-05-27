@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Blanket logic smoke tests</title>
+  <style>
+    body { font-family: monospace; padding: 20px; background: #111; color: #eee; }
+    .pass { color: #4ade80; }
+    .fail { color: #f87171; }
+  </style>
+</head>
+<body>
+  <h1>Blanket logic smoke tests</h1>
+  <pre id="out"></pre>
+  <script type="module">
+    import { recommendBlanket } from "./js/blanket.js";
+
+    const out = document.getElementById("out");
+    let passed = 0, failed = 0;
+
+    function assert(label, actual, expected) {
+      const ok = actual === expected;
+      out.innerHTML += `<span class="${ok ? "pass" : "fail"}">${ok ? "PASS" : "FAIL"}</span> ${label} — got ${actual}, expected ${expected}\n`;
+      ok ? passed++ : failed++;
+    }
+
+    // Warm day, hardy unclipped adult, turnout — should be no blanket
+    let r = recommendBlanket(
+      { tempMin: 12, tempMax: 22, precipMm: 0, windKmh: 8 },
+      { coat: "unclipped", age: "adult", breed: "hardy", housing: "turnout" }
+    );
+    assert("warm summer hardy unclipped → none", r.blanket.level, "none");
+
+    // Cold morning, clipped sensitive adult turnout → should escalate to medium/heavy
+    r = recommendBlanket(
+      { tempMin: 2, tempMax: 8, precipMm: 0, windKmh: 5 },
+      { coat: "clipped", age: "adult", breed: "sensitive", housing: "turnout" }
+    );
+    assert("cold clipped sensitive → heavy or medium", ["medium", "heavy", "extreme"].includes(r.blanket.level), true);
+
+    // Same cold morning, unclipped hardy adult → much lighter / none
+    r = recommendBlanket(
+      { tempMin: 2, tempMax: 8, precipMm: 0, windKmh: 5 },
+      { coat: "unclipped", age: "adult", breed: "hardy", housing: "turnout" }
+    );
+    assert("same cold morning hardy unclipped → none or light", ["none", "sheet", "light"].includes(r.blanket.level), true);
+
+    // Wet rainy 12°C, turnout unclipped → rain sheet
+    r = recommendBlanket(
+      { tempMin: 12, tempMax: 14, precipMm: 8, windKmh: 10 },
+      { coat: "unclipped", age: "adult", breed: "standard", housing: "turnout" }
+    );
+    assert("wet mild day turnout → sheet", r.blanket.level, "sheet");
+
+    // Same wet day, stabled → no blanket (indoors)
+    r = recommendBlanket(
+      { tempMin: 12, tempMax: 14, precipMm: 8, windKmh: 10 },
+      { coat: "unclipped", age: "adult", breed: "standard", housing: "stabled" }
+    );
+    assert("wet mild day stabled → none", r.blanket.level, "none");
+
+    // Cold rainy day turnout clipped → should be waterproof
+    r = recommendBlanket(
+      { tempMin: 0, tempMax: 5, precipMm: 5, windKmh: 15 },
+      { coat: "clipped", age: "adult", breed: "standard", housing: "turnout" }
+    );
+    assert("cold rainy clipped turnout → waterproof flag", r.waterproof, true);
+
+    // Heat warning when clipped + blanket recommended + warm day
+    r = recommendBlanket(
+      { tempMin: 4, tempMax: 22, precipMm: 0, windKmh: 5 },
+      { coat: "clipped", age: "adult", breed: "standard", housing: "turnout" }
+    );
+    assert("clipped + tempMax 22 → at least one warning", r.warnings.length > 0, true);
+
+    // Clipped always >= unclipped fill for same conditions
+    const cold = { tempMin: -2, tempMax: 4, precipMm: 0, windKmh: 5 };
+    const base = { age: "adult", breed: "standard", housing: "turnout" };
+    const a = recommendBlanket(cold, { ...base, coat: "clipped" });
+    const b = recommendBlanket(cold, { ...base, coat: "unclipped" });
+    assert("clipped fill >= unclipped fill", a.blanket.fill >= b.blanket.fill, true);
+
+    // Very cold → extreme
+    r = recommendBlanket(
+      { tempMin: -15, tempMax: -10, precipMm: 0, windKmh: 5 },
+      { coat: "unclipped", age: "adult", breed: "standard", housing: "turnout" }
+    );
+    assert("very cold → extreme", r.blanket.level, "extreme");
+
+    out.innerHTML += `\n${passed} passed, ${failed} failed\n`;
+  </script>
+</body>
+</html>
