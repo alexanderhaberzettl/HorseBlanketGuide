@@ -1,18 +1,25 @@
 const GEOCODE_URL = "https://geocoding-api.open-meteo.com/v1/search";
 const ZIPPO_URL = "https://api.zippopotam.us";
 
-// Postal-code shape: 4 or 5 digits — covers DE/AT/CH/FR/BE/NL/US/IT/ES.
 const POSTCODE_RE = /^\d{4,5}$/;
+
+// Plausible countries to try when the selected country has no match,
+// keyed by postcode length. Ordered roughly by likelihood for a European user.
+const POSTCODE_FALLBACK_COUNTRIES = {
+  4: ["AT", "CH", "BE", "NL", "DK", "HU", "NO", "LU"],
+  5: ["DE", "FR", "IT", "ES", "US", "PL", "CZ", "SK"],
+};
 
 export async function geocode(query, country) {
   const q = query.trim();
-  // Postal-code path: Zippopotam has exhaustive coverage including small villages
-  // that Open-Meteo's GeoNames-backed search misses. Fall back to Open-Meteo if it 404s.
-  if (POSTCODE_RE.test(q) && country) {
-    try {
-      return await zippoLookup(q, country);
-    } catch {
-      // fall through to Open-Meteo
+  if (POSTCODE_RE.test(q)) {
+    if (country) {
+      try { return await zippoLookup(q, country); } catch {}
+    }
+    const fallbacks = (POSTCODE_FALLBACK_COUNTRIES[q.length] || [])
+      .filter((c) => c !== country);
+    for (const c of fallbacks) {
+      try { return await zippoLookup(q, c); } catch {}
     }
   }
   return await openMeteoLookup(q, country);
@@ -98,6 +105,7 @@ export function formatLocation(loc) {
   const parts = [];
   if (loc.name) parts.push(loc.name);
   if (loc.postcode) parts.push(loc.postcode);
+  if (loc.country) parts.push(`(${loc.country})`);
   if (!parts.length && loc.latitude != null) {
     return `${loc.latitude.toFixed(2)}, ${loc.longitude.toFixed(2)}`;
   }
